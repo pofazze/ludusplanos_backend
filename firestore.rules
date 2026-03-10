@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Per-user profile — only the owner can read/write
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Per-user sub-collections — owner can read/write
+    match /users/{uid}/{collection}/{docId} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // ----------------------------------------------------------------
+    // Collection group reads — any authenticated user can read
+    // This allows all admin users to see all shared data
+    // ----------------------------------------------------------------
+    match /{path=**}/clients/{clientId} {
+      allow read: if request.auth != null;
+    }
+
+    match /{path=**}/plans/{planId} {
+      allow read: if request.auth != null;
+    }
+
+    match /{path=**}/sections/{sectionId} {
+      allow read: if request.auth != null;
+    }
+
+    match /{path=**}/pipelines/{pipelineId} {
+      allow read: if request.auth != null;
+    }
+
+    match /{path=**}/accesses/{accessId} {
+      allow read: if request.auth != null;
+    }
+
+    // ----------------------------------------------------------------
+    // Client portal — read-only access for client-role users
+    // ----------------------------------------------------------------
+    match /users/{adminUid}/pipelines/{pipelineId} {
+      allow read: if request.auth != null
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'client'
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.adminUid == adminUid;
+    }
+
+    match /users/{adminUid}/clients/{clientId} {
+      allow read: if request.auth != null
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'client'
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.adminUid == adminUid
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.clientId == clientId;
+    }
+
+    // ----------------------------------------------------------------
+    // Briefing tokens — top-level collection, admin SDK writes only
+    // ----------------------------------------------------------------
+    match /briefing_tokens/{tokenId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+  }
+}
