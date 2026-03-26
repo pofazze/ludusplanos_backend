@@ -1,5 +1,8 @@
 import { Router } from "express"
 import * as pipelineService from "../services/pipelineService"
+import * as clientService from "../services/clientService"
+import * as accessService from "../services/accessService"
+import * as clickupService from "../services/clickupService"
 
 const router = Router()
 
@@ -76,6 +79,37 @@ router.put("/:id/advance", async (req, res) => {
     res.json(result)
   } catch {
     res.status(500).json({ error: "Erro ao avançar etapa" })
+  }
+})
+
+router.post("/:id/clickup", async (req, res) => {
+  try {
+    const pipeline = await pipelineService.getPipeline(req.params.id)
+    if (!pipeline) { res.status(404).json({ error: "Pipeline não encontrado" }); return }
+
+    if (pipeline.clickup_list_id) {
+      res.status(409).json({ error: "Estrutura ClickUp já criada para este pipeline" })
+      return
+    }
+
+    const client = await clientService.getClient(pipeline.client_id)
+    if (!client) { res.status(404).json({ error: "Cliente não encontrado" }); return }
+
+    const accesses = await accessService.listAccesses(pipeline.client_id)
+
+    const result = await clickupService.createClientStructure(pipeline, client, accesses)
+
+    await pipelineService.updatePipeline(req.params.id, {
+      clickup_list_id: result.list_id,
+      clickup_list_url: result.list_url,
+      clickup_doc_id: result.doc_id,
+      clickup_doc_url: result.doc_url,
+    })
+
+    res.json({ list_url: result.list_url, doc_url: result.doc_url })
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Erro ao criar estrutura no ClickUp"
+    res.status(500).json({ error: message })
   }
 })
 

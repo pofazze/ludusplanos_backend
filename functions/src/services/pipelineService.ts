@@ -5,7 +5,7 @@ import {
   TaskStatus,
   STAGE_ORDER,
 } from "../types/onboarding"
-import { createDefaultPipeline, canAdvanceStage } from "../helpers/pipeline-helpers"
+import { createDefaultPipeline, canAdvanceStage, patchMissingStages } from "../helpers/pipeline-helpers"
 import { PIPELINE_STAGE_DEFINITIONS } from "../definitions/stage-definitions"
 import { findDocInGroup, userCol } from "../helpers/collection-helpers"
 
@@ -20,7 +20,7 @@ export async function getPipeline(id: string): Promise<ClientPipeline | null> {
   const ref = await findDocInGroup(COL, id)
   if (!ref) return null
   const snap = await ref.get()
-  return { id: snap.id, ...snap.data() } as ClientPipeline
+  return patchMissingStages({ id: snap.id, ...snap.data() } as ClientPipeline)
 }
 
 export async function getClientPipeline(clientId: string): Promise<ClientPipeline | null> {
@@ -31,7 +31,7 @@ export async function getClientPipeline(clientId: string): Promise<ClientPipelin
     .get()
   if (snap.empty) return null
   const doc = snap.docs[0]
-  return { id: doc.id, ...doc.data() } as ClientPipeline
+  return patchMissingStages({ id: doc.id, ...doc.data() } as ClientPipeline)
 }
 
 export async function createPipelineForClient(uid: string, clientId: string): Promise<ClientPipeline> {

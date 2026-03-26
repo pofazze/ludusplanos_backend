@@ -15,6 +15,7 @@ export type PipelineStageSlug =
   | 'kpis'
   | 'protocolo_geral'
   | 'onboard_finalizado'
+  | 'criar_no_clickup'
 
 export type TaskStatus = 'pending' | 'in_progress' | 'completed' | 'skipped'
 
@@ -81,6 +82,10 @@ export interface ClientPipeline {
   stages: PipelineStageInstance[]
   created_at: string
   updated_at: string
+  clickup_list_id?: string
+  clickup_list_url?: string
+  clickup_doc_id?: string
+  clickup_doc_url?: string
 }
 
 // ------------------------------------------------------------
@@ -233,6 +238,7 @@ export const STAGE_LABELS: Record<PipelineStageSlug, string> = {
   kpis: 'KPIs e Metas',
   protocolo_geral: 'Protocolo Geral',
   onboard_finalizado: 'Onboard Finalizado',
+  criar_no_clickup: 'Criar no ClickUp',
 }
 
 export const STAGE_ORDER: PipelineStageSlug[] = [
@@ -242,6 +248,7 @@ export const STAGE_ORDER: PipelineStageSlug[] = [
   'kpis',
   'protocolo_geral',
   'onboard_finalizado',
+  'criar_no_clickup',
 ]
 
 export const ACCESS_STATUS_LABELS: Record<AccessStatus, string> = {

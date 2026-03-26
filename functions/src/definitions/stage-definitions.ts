@@ -362,15 +362,6 @@ export const PIPELINE_STAGE_DEFINITIONS: PipelineStageDefinition[] = [
         data_field: 'tone_of_voice',
       },
       {
-        id: 'pos_06_competition',
-        label: 'Analise de concorrencia',
-        description: null,
-        is_required: false,
-        sort_order: 6,
-        ai_assistable: true,
-        data_field: 'competitor_analysis',
-      },
-      {
         id: 'pos_07_differentiation',
         label: 'Estrategia de diferenciacao',
         description: null,
@@ -617,6 +608,40 @@ export const PIPELINE_STAGE_DEFINITIONS: PipelineStageDefinition[] = [
         description: null,
         is_required: false,
         sort_order: 4,
+        ai_assistable: false,
+        data_field: null,
+      },
+    ],
+  },
+
+  // ----------------------------------------------------------
+  // Stage 7 - CRIAR NO CLICKUP
+  // ----------------------------------------------------------
+  {
+    slug: 'criar_no_clickup',
+    label: 'Criar no ClickUp',
+    description:
+      'Criacao automatica da lista e documento de onboarding no ClickUp para a equipe de producao.',
+    icon_name: 'ListPlus',
+    color: 'bg-violet-500',
+    sort_order: 7,
+    tasks: [
+      {
+        id: 'cu_01_create',
+        label: 'Criar estrutura no ClickUp',
+        description:
+          'Cria a lista de producao de conteudo e o documento de onboarding no ClickUp',
+        is_required: true,
+        sort_order: 1,
+        ai_assistable: false,
+        data_field: null,
+      },
+      {
+        id: 'cu_02_verify',
+        label: 'Verificar estrutura criada',
+        description: 'Confira a lista e o documento no ClickUp',
+        is_required: false,
+        sort_order: 2,
         ai_assistable: false,
         data_field: null,
       },
